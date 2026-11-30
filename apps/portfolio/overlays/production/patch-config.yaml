@@ -4,10 +4,10 @@ metadata:
   name: app-config
 data:
   # Frontend configuration
-  ALLOWED_HOSTS: "k3s-origin.traipoap.com,.traipoap.com"
+  ALLOWED_HOSTS: "portfolio-origin.traipoap.com,.traipoap.com"
 
   # Backend configuration
-  CORS_ORIGINS: "https://k3s-origin.traipoap.com,https://portfolio.traipoap.com"
+  CORS_ORIGINS: "https://portfolio-origin.traipoap.com,https://portfolio.traipoap.com"
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://infra-opentelemetry-collector.opentelemetry-collector.svc.cluster.local:4318"
   OTEL_SERVICE_NAME: "lumina-backend"
   OTEL_SERVICE_VERSION: "0.0.1"
