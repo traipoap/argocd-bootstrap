@@ -42,10 +42,10 @@ spec:
       namespaces:
         from: "All"
 
-  - name: http-app
+  - name: http-portfolio
     protocol: HTTP
     port: 80
-    hostname: "k3s-origin.traipoap.com"
+    hostname: "portfolio-origin.traipoap.com"
     allowedRoutes:
       namespaces:
         from: "All"
