@@ -12,10 +12,10 @@ spec:
           # Kustomize apps — add new ones here, e.g. apps/<new-app>/overlays/*
           # (Helm-chart apps like microservices-demo are handled by
           # business-helm-applications, so keep them out of this pattern)
-          - path: apps/my-app/overlays/*
+          - path: apps/portfolio/overlays/*
   template:
     metadata:
-      name: '{{path[1]}}-{{path[3]}}' # ผลลัพธ์: my-app-production
+      name: '{{path[1]}}-{{path[3]}}' # ผลลัพธ์: portfolio-production
       annotations:
         argocd.argoproj.io/sync-wave: "0"
     spec:
