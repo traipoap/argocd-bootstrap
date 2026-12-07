@@ -4,6 +4,6 @@ metadata:
   name: argocd-notifications-cm
 data:
   argocdUrl: https://argocd.traipoap.com
-  githubAppID: 6097593
-  githubAppInstallationID: 190022470
+  githubAppID: "6097593"
+  githubAppInstallationID: "190022470"
   githubAppPrivateKey: $github-privateKey
