@@ -5,6 +5,6 @@ metadata:
 data:
   argocdUrl: https://argocd.traipoap.com
   service.github: |
-    appID: 6097593
+    githubAppID: 6097593
     installationID: 190022470
     privateKey: $github-privateKey
