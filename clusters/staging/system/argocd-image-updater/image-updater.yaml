@@ -13,7 +13,8 @@ spec:
     # repo credentials (repocreds), which are not set for this SSH URL.
     method: "git:secret:argocd/ssh-git-creds"
     gitConfig:
-      repository: "git@github.com:traipoap/argocd-bootstrap.git"
+      repository: "https://github.com/traipoap/argocd-bootstrap.git"
+      # repository: "git@github.com:traipoap/argocd-bootstrap.git"
       branch: "main"
       # Kustomize app: the new tag is written back into the `images:` list of
       # apps/portfolio/overlays/production/kustomization.yaml.
