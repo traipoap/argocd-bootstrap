@@ -15,7 +15,7 @@ spec:
     # --from-file=sshPrivateKey=<Private Key> -oyaml --dry-run | k replace --force -f -
     method: "git:secret:argocd/ssh-git-creds"
     gitConfig:
-      repository: "git@github.com:traipoap/argocd-bootstrap.git"
+      repository: "https://github.com/traipoap/argocd-bootstrap.git"
       branch: "main"
       # Kustomize app: the new tag is written back into the `images:` list of
       # apps/portfolio/overlays/production/kustomization.yaml.
