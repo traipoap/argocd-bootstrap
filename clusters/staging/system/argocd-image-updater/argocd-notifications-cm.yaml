@@ -3,6 +3,7 @@ kind: ConfigMap
 metadata:
   name: argocd-notifications-cm
 data:
+  argocdUrl: https://argocd.traipoap.com
   service.github: |
     appID: 6097593
     installationID: 190022470
