@@ -4,6 +4,7 @@ metadata:
   name: root-bootstrap
   namespace: argocd
   annotations:
+    notifications.argoproj.io/subscribe.cd.github: ""
   # finalizers:
   #   - resources-finalizer.argocd.argoproj.io
 spec:

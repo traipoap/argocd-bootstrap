@@ -11,8 +11,8 @@ spec:
     # `git:secret:<ns>/<name>` selects the SSH credentials secret used for the
     # write-back push (field: sshPrivateKey). Plain `git` would look up Argo CD
     # repo credentials (repocreds), which are not set for this SSH URL.
-    #  k -n argocd create secret generic ssh-git-creds --from-file=github-privateKey=<PEM RSA private key> \
-    # --dry-run -oyaml | k replace --force -f -
+    # k -n argocd create secret generic ssh-git-creds --from-file=githubAppPrivateKey=<PEM RSA private key> \
+    # --from-literal=githubAppID="" --from-literal=githubAppInstallationID="" --dry-run -oyaml | k replace --force -f -
     method: "git:secret:argocd/ssh-git-creds"
     gitConfig:
       repository: "https://github.com/traipoap/argocd-bootstrap.git"
