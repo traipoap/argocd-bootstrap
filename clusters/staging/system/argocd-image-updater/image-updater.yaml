@@ -5,8 +5,8 @@ metadata:
   namespace: argocd
 spec:
   commonUpdateSettings:
-    updateStrategy: "semver"
-    forceUpdate: true
+    updateStrategy: newest-build
+    allowTags: "regexp:^[0-9a-f]{7,40}$"
   writeBackConfig:
     # `git:secret:<ns>/<name>` selects the SSH credentials secret used for the
     # write-back push (field: sshPrivateKey). Plain `git` would look up Argo CD
@@ -40,7 +40,7 @@ spec:
           # tag. A bare version (e.g. 0.0.69) means "only that exact version",
           # which silently blocks all updates. 0.0.x = track all patches of the
           # 0.0 series, skipping 0.1.0+/1.0.0+ automatically.
-          imageName: "ghcr.io/traipoap/backend:0.0.x"
+          imageName: "ghcr.io/traipoap/backend"
           manifestTargets:
             kustomize:
               name: "ghcr.io/traipoap/backend"
@@ -50,7 +50,7 @@ spec:
           # tag. A bare version (e.g. 0.0.69) means "only that exact version",
           # which silently blocks all updates. 0.0.x = track all patches of the
           # 0.0 series, skipping 0.1.0+/1.0.0+ automatically.
-          imageName: "ghcr.io/traipoap/frontend:0.0.x"
+          imageName: "ghcr.io/traipoap/frontend"
           manifestTargets:
             kustomize:
               name: "ghcr.io/traipoap/frontend"
