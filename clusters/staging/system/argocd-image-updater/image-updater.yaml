@@ -40,17 +40,17 @@ spec:
           # tag. A bare version (e.g. 0.0.69) means "only that exact version",
           # which silently blocks all updates. 0.0.x = track all patches of the
           # 0.0 series, skipping 0.1.0+/1.0.0+ automatically.
-          imageName: "ghcr.io/traipoap/backend"
+          imageName: "ghcr.io/traipoap/backend-portfolio"
           manifestTargets:
             kustomize:
-              name: "ghcr.io/traipoap/backend"
+              name: "ghcr.io/traipoap/backend-portfolio"
 
         - alias: "frontend"
           # The tag part of imageName is a SEMVER CONSTRAINT, not the current
           # tag. A bare version (e.g. 0.0.69) means "only that exact version",
           # which silently blocks all updates. 0.0.x = track all patches of the
           # 0.0 series, skipping 0.1.0+/1.0.0+ automatically.
-          imageName: "ghcr.io/traipoap/frontend"
+          imageName: "ghcr.io/traipoap/frontend-portfolio"
           manifestTargets:
             kustomize:
-              name: "ghcr.io/traipoap/frontend"
+              name: "ghcr.io/traipoap/frontend-portfolio"

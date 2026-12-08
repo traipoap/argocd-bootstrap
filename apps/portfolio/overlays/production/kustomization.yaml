@@ -4,12 +4,12 @@ resources:
   - ../../base
   - frontend.yaml
 images:
-  - name: ghcr.io/traipoap/backend
+  - name: ghcr.io/traipoap/backend-portfolio
     newTag: 0.0.108
-    newName: ghcr.io/traipoap/backend
-  - name: ghcr.io/traipoap/frontend
+    newName: ghcr.io/traipoap/backend-portfolio
+  - name: ghcr.io/traipoap/frontend-portfolio
     newTag: 0.0.158
-    newName: ghcr.io/traipoap/frontend
+    newName: ghcr.io/traipoap/frontend-portfolio
 patches:
   - path: patch-config.yaml
   - path: patch-httproute.yaml
