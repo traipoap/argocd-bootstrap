@@ -9,13 +9,11 @@ metadata:
 spec:
   generators:
     - git:
-        repoURL: 'https://github.com/traipoap/argocd-bootstrap'
+        repoURL: 'https://github.com/traipoap/microservices-demo.git'
         revision: HEAD
         directories:
-          # Helm-chart apps — add new ones here, e.g. apps/<new-app>/overlays/*
-          # (Kustomize apps like my-app are handled by business-applications,
-          # so keep them out of this pattern)
-          - path: apps/microservices-demo
+          # Helm chart is stored in the helm-chart directory of this repository.
+          - path: helm-chart
   template:
     metadata:
       name: 'microservices-demo' # e.g. microservices-demo
@@ -24,12 +22,12 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://github.com/traipoap/argocd-bootstrap'
+        repoURL: 'https://github.com/traipoap/microservices-demo.git'
         targetRevision: HEAD
         # Directory containing Chart.yaml (exactly one chart in dir ->
         # auto-detected). Do NOT add a `chart:` field here: some ArgoCD
         # versions resolve it as a sub-path of `path` and break resolution.
-        path: apps/microservices-demo
+        path: helm-chart
         helm:
           releaseName: 'microservices-demo'
           valueFiles:
