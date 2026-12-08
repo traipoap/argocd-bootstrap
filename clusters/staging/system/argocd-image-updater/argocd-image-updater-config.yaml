@@ -13,13 +13,9 @@ data:
     - name: ghcr
       prefix: ghcr.io
       api_url: https://ghcr.io
-      # Controller only reads secrets from its own namespace (argocd).
-      # Create it (outside of Git): kubectl -n argocd create secret docker-registry github-credentials \
-      #   --docker-server=ghcr.io --docker-username=<gh-user> --docker-password=<GHCR_PAT>
-      # (PAT scope: read:packages). Not needed if the ghcr.io/traipoap repos are public.
-      # NOTE: must be `pullsecret:` (not `secret:`) because github-credentials is a
-      # kubernetes.io/dockerconfigjson pull secret (.dockerconfigjson field).
-      # `secret:<ns>/<name>#<field>` is for generic secrets with user:pass fields.
-      # v1.x credential source syntax: github-credentials is a kubernetes.io/dockerconfigjson
-      # (pull) secret, so it must be referenced as pullsecret:<ns>/<name>.
+      # Pull secret must live in the controller's own namespace (argocd); create it
+      # outside Git (PAT scope: read:packages — not needed if the repos are public):
+      #   kubectl -n argocd create secret docker-registry github-credentials \
+      #     --docker-server=ghcr.io --docker-username=<gh-user> --docker-password=<GHCR_PAT>
+      # Must use `pullsecret:` for dockerconfigjson secrets; `secret:` is for generic user:pass secrets.
       credentials: pullsecret:argocd/github-credentials
