@@ -23,7 +23,7 @@ spec:
         - name: github-registry
       containers:
         - name: backend
-          image: ghcr.io/traipoap/backend:0.0.23
+          image: ghcr.io/traipoap/backend-portfolio:0.0.23
           ports:
             - name: http
               containerPort: 8080
