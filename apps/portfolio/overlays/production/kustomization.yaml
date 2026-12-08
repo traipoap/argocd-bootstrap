@@ -5,10 +5,10 @@ resources:
   - frontend.yaml
 images:
   - name: ghcr.io/traipoap/backend-portfolio
-    newTag: 0.0.108
+    newTag: 5df9ce8
     newName: ghcr.io/traipoap/backend-portfolio
   - name: ghcr.io/traipoap/frontend-portfolio
-    newTag: 0.0.158
+    newTag: 5df9ce8
     newName: ghcr.io/traipoap/frontend-portfolio
 patches:
   - path: patch-config.yaml
