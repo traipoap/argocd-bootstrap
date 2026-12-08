@@ -15,7 +15,7 @@ spec:
           - path: apps/portfolio/overlays/*
   template:
     metadata:
-      name: '{{path[1]}}-{{path[3]}}' # ผลลัพธ์: portfolio-production
+      name: '{{path[1]}}' # ผลลัพธ์: portfolio
       annotations:
         argocd.argoproj.io/sync-wave: "0"
     spec:
