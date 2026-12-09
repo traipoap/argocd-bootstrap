@@ -22,6 +22,10 @@ spec:
       images:
         - alias: "adservice"
           imageName: "ghcr.io/traipoap/microservices-demo/adservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "adservice.image.tag"
         - alias: "cartservice"
           imageName: "ghcr.io/traipoap/microservices-demo/cartservice"
         - alias: "checkoutservice"
