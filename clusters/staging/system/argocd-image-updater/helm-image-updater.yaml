@@ -21,67 +21,67 @@ spec:
     - namePattern: "microservices-demo"
       images:
         - alias: "adservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/adservice"
+          imageName: "ghcr.io/traipoap/adservice"
           manifestTargets:
             helm:
               name: "adService.image.repository"
               tag: "adService.image.tag"
         - alias: "cartservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/cartservice"
+          imageName: "ghcr.io/traipoap/cartservice"
           manifestTargets:
             helm:
               name: "cartService.image.repository"
               tag: "cartService.image.tag"
         - alias: "checkoutservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/checkoutservice"
+          imageName: "ghcr.io/traipoap/checkoutservice"
           manifestTargets:
             helm:
               name: "checkoutService.image.repository"
               tag: "checkoutService.image.tag"
         - alias: "currencyservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/currencyservice"
+          imageName: "ghcr.io/traipoap/currencyservice"
           manifestTargets:
             helm:
               name: "currencyService.image.repository"
               tag: "currencyService.image.tag"
         - alias: "emailservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/emailservice"
+          imageName: "ghcr.io/traipoap/emailservice"
           manifestTargets:
             helm:
               name: "emailService.image.repository"
               tag: "emailService.image.tag"
         - alias: "frontend"
-          imageName: "ghcr.io/traipoap/microservices-demo/frontend"
+          imageName: "ghcr.io/traipoap/frontend"
           manifestTargets:
             helm:
               name: "frontend.image.repository"
               tag: "frontend.image.tag"
         - alias: "loadgenerator"
-          imageName: "ghcr.io/traipoap/microservices-demo/loadgenerator"
+          imageName: "ghcr.io/traipoap/loadgenerator"
           manifestTargets:
             helm:
               name: "loadGenerator.image.repository"
               tag: "loadGenerator.image.tag"
         - alias: "paymentservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/paymentservice"
+          imageName: "ghcr.io/traipoap/paymentservice"
           manifestTargets:
             helm:
               name: "paymentService.image.repository"
               tag: "paymentService.image.tag"
         - alias: "productcatalogservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/productcatalogservice"
+          imageName: "ghcr.io/traipoap/productcatalogservice"
           manifestTargets:
             helm:
               name: "productCatalogService.image.repository"
               tag: "productCatalogService.image.tag"
         - alias: "recommendationservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/recommendationservice"
+          imageName: "ghcr.io/traipoap/recommendationservice"
           manifestTargets:
             helm:
               name: "recommendationService.image.repository"
               tag: "recommendationService.image.tag"
         - alias: "shippingservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/shippingservice"
+          imageName: "ghcr.io/traipoap/shippingservice"
           manifestTargets:
             helm:
               name: "shippingService.image.repository"
