@@ -16,7 +16,7 @@ spec:
     gitConfig:
       repository: "https://github.com/traipoap/microservices-demo.git"
       branch: "main"
-      writeBackTarget: "helmvalues:./helm-chart/values.yaml"
+      writeBackTarget: "helmvalues:.helm-chart/values.yaml"
   applicationRefs:
     - namePattern: "microservices-demo"
       images:
