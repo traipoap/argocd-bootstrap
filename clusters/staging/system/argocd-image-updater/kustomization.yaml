@@ -21,3 +21,4 @@ resources:
   - argocd-image-updater-config.yaml
   - image-updater.yaml
   - argocd-notifications-cm.yaml
+  - helm-image-updater.yaml

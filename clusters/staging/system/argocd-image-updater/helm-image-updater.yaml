@@ -1,0 +1,87 @@
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: microservices-demo
+  namespace: argocd
+spec:
+  commonUpdateSettings:
+    updateStrategy: newest-build
+    allowTags: "regexp:^[0-9a-f]{7,40}$"
+  writeBackConfig:
+    # `git:secret:<ns>/<name>` points at the write-back push creds (field: sshPrivateKey);
+    # plain `git` would fall back to Argo CD repocreds, which are unset for this URL.
+    #   k -n argocd create secret generic ssh-git-creds --from-file=githubAppPrivateKey=<PEM RSA private key> \
+    #     --from-literal=githubAppID="" --from-literal=githubAppInstallationID="" --dry-run -oyaml | k replace --force -f -
+    method: "git:secret:argocd/ssh-git-creds"
+    gitConfig:
+      repository: "https://github.com/traipoap/microservices-demo.git"
+      branch: "main"
+      writeBackTarget: "helm"
+  applicationRefs:
+    - namePattern: "microservices-demo"
+      images:
+        - alias: "adservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/adservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/adservice"
+
+        - alias: "cartservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/cartservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/cartservice"
+
+        - alias: "checkoutservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/checkoutservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/checkoutservice"
+
+        - alias: "currencyservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/currencyservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/currencyservice"
+
+        - alias: "emailservice"
+          image: "ghcr.io/traipoap/microservices-demo/emailservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/emailservice"
+
+        - alias: "frontend"
+          image: "ghcr.io/traipoap/microservices-demo/frontend"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/frontend"
+
+        - alias: "loadgenerato"
+          image: "ghcr.io/traipoap/microservices-demo/loadgenerator"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/loadgenerator"
+
+        - alias: "paymentservice"
+          image: "ghcr.io/traipoap/microservices-demo/paymentservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/paymentservice"
+
+        - alias: "productcatalogservice"
+          image: "ghcr.io/traipoap/microservices-demo/productcatalogservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/productcatalogservice"
+
+        - alias: "recommendationservice"
+          image: "ghcr.io/traipoap/microservices-demo/recommendationservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/recommendationservice"
+              
+        - alias: "shippingservice"
+          image: "ghcr.io/traipoap/microservices-demo/shippingservice"
+          manifestTargets:
+            kustomize:
+              name: "ghcr.io/traipoap/microservices-demo/shippingservice"

@@ -1,7 +1,7 @@
 apiVersion: argocd-image-updater.argoproj.io/v1alpha1
 kind: ImageUpdater
 metadata:
-  name: portfolio-production
+  name: portfolio
   namespace: argocd
 spec:
   commonUpdateSettings:
