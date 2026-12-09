@@ -8,10 +8,6 @@ spec:
     updateStrategy: newest-build
     allowTags: "regexp:^[0-9a-f]{7,40}$"
   writeBackConfig:
-    # `git:secret:<ns>/<name>` points at the write-back push creds (field: sshPrivateKey);
-    # plain `git` would fall back to Argo CD repocreds, which are unset for this URL.
-    #   k -n argocd create secret generic ssh-git-creds --from-file=githubAppPrivateKey=<PEM RSA private key> \
-    #     --from-literal=githubAppID="" --from-literal=githubAppInstallationID="" --dry-run -oyaml | k replace --force -f -
     method: "git:secret:argocd/ssh-git-creds"
     gitConfig:
       repository: "https://github.com/traipoap/microservices-demo.git"
@@ -21,29 +17,68 @@ spec:
     - namePattern: "microservices-demo"
       images:
         - alias: "adservice"
-          image: "ghcr.io/traipoap/microservices-demo/adservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/adservice"
           manifestTargets:
             helm:
               valuesFile: "helm-chart/values.yaml"
-              path: "adservice.image.tag"
-
-        # - alias: "cartservice"
-        #   image: "ghcr.io/traipoap/microservices-demo/cartservice"
-        # - alias: "checkoutservice"
-        #   image: "ghcr.io/traipoap/microservices-demo/checkoutservice"
-        # - alias: "currencyservice"
-        #   image: "ghcr.io/traipoap/microservices-demo/currencyservice"
-        # - alias: "emailservice"
-        #   image: "ghcr.io/traipoap/microservices-demo/emailservice"
-        # - alias: "frontend"
-        #   image: "ghcr.io/traipoap/microservices-demo/frontend"
-        # - alias: "loadgenerator"
-        #   image: "ghcr.io/traipoap/microservices-demo/loadgenerator"
-        # - alias: "paymentservice"
-        #   image: "ghcr.io/traipoap/microservices-demo/paymentservice"
-        # - alias: "productcatalogservice"
-        #   image: "ghcr.io/traipoap/microservices-demo/productcatalogservice"
-        # - alias: "recommendationservice"
-        #   image: "ghcr.io/traipoap/microservices-demo/recommendationservice"
-        # - alias: "shippingservice"
-        #   image: "ghcr.io/traipoap/microservices-demo/shippingservice"
+              path: "adService.image.tag"
+        - alias: "cartservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/cartservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "cartService.image.tag"
+        - alias: "checkoutservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/checkoutservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "checkoutService.image.tag"
+        - alias: "currencyservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/currencyservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "currencyService.image.tag"
+        - alias: "emailservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/emailservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "emailService.image.tag"
+        - alias: "frontend"
+          imageName: "ghcr.io/traipoap/microservices-demo/frontend"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "frontend.image.tag"
+        - alias: "loadgenerator"
+          imageName: "ghcr.io/traipoap/microservices-demo/loadgenerator"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "loadGenerator.image.tag"
+        - alias: "paymentservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/paymentservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "paymentService.image.tag"
+        - alias: "productcatalogservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/productcatalogservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "productCatalogService.image.tag"
+        - alias: "recommendationservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/recommendationservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "recommendationService.image.tag"
+        - alias: "shippingservice"
+          imageName: "ghcr.io/traipoap/microservices-demo/shippingservice"
+          manifestTargets:
+            helm:
+              valuesFile: "helm-chart/values.yaml"
+              path: "shippingService.image.tag"
