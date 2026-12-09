@@ -6,7 +6,7 @@ metadata:
 spec:
   commonUpdateSettings:
     updateStrategy: newest-build
-    allowTags: "regexp:^[0-9a-f]{7,40}$"
+    allowTags: "regexp:^(sha256-[0-9a-f]{64}|[0-9a-f]{7,40})$"
   writeBackConfig:
     # `git:secret:<ns>/<name>` points at the write-back push creds (field: sshPrivateKey);
     # plain `git` would fall back to Argo CD repocreds, which are unset for this URL.
