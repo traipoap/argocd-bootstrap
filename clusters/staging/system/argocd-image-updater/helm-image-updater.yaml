@@ -21,34 +21,24 @@ spec:
     - namePattern: "microservices-demo"
       images:
         - alias: "adservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/adservice"
-
+          image: "ghcr.io/traipoap/microservices-demo/adservice"
         - alias: "cartservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/cartservice"
-
+          image: "ghcr.io/traipoap/microservices-demo/cartservice"
         - alias: "checkoutservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/checkoutservice"
-
+          image: "ghcr.io/traipoap/microservices-demo/checkoutservice"
         - alias: "currencyservice"
-          imageName: "ghcr.io/traipoap/microservices-demo/currencyservice"
-
+          image: "ghcr.io/traipoap/microservices-demo/currencyservice"
         - alias: "emailservice"
           image: "ghcr.io/traipoap/microservices-demo/emailservice"
-
         - alias: "frontend"
           image: "ghcr.io/traipoap/microservices-demo/frontend"
-
-        - alias: "loadgenerato"
+        - alias: "loadgenerator"
           image: "ghcr.io/traipoap/microservices-demo/loadgenerator"
-
         - alias: "paymentservice"
           image: "ghcr.io/traipoap/microservices-demo/paymentservice"
-
         - alias: "productcatalogservice"
           image: "ghcr.io/traipoap/microservices-demo/productcatalogservice"
-
         - alias: "recommendationservice"
           image: "ghcr.io/traipoap/microservices-demo/recommendationservice"
-              
         - alias: "shippingservice"
           image: "ghcr.io/traipoap/microservices-demo/shippingservice"
