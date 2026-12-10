@@ -896,7 +896,7 @@ alerting:
     apiVersion: 1
     groups:
       - orgId: 1
-        name: '{{ print "{{ .Chart.Name }}_microservice_alert_group" }}'
+        name: "microservice_alert_group"
         folder: microservice_alerts
         interval: 60s
         rules:
@@ -906,12 +906,15 @@ alerting:
             condition: A
             data:
               - refId: A
-                datasourceUid: 'prometheus'
+                datasourceUid: 'PBFA97CFB590B2093'
                 # 🚨 จุดที่แก้ไข: กำหนดช่วงเวลาดึงข้อมูลย้อนหลัง 5 นาที (300 วินาที)
                 relativeTimeRange:
                   from: 300
                   to: 0
                 model:
+                  datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
                   expr: 'sum(rate(grpc_server_handled_total{grpc_code=~"Unknown|Internal|DataLoss|Unavailable", service="frontend"}[5m])) / sum(rate(grpc_server_handled_total{service="frontend"}[5m])) * 100 > 5'
                   intervalMs: 1000
                   maxDataPoints: 43200
@@ -933,12 +936,15 @@ alerting:
             condition: A
             data:
               - refId: A
-                datasourceUid: 'prometheus'
+                datasourceUid: 'PBFA97CFB590B2093'
                 # 🚨 จุดที่แก้ไข: กำหนดช่วงเวลาดึงข้อมูลย้อนหลัง 15 นาที (900 วินาที) ให้สอดคล้องกับ [15m] ใน PromQL
                 relativeTimeRange:
                   from: 900
                   to: 0
                 model:
+                  datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
                   expr: 'rate(kube_pod_container_status_restarts_total{namespace="demo"}[15m]) * 900 > 2'
                   intervalMs: 1000
                   maxDataPoints: 43200
