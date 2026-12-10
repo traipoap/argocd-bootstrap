@@ -896,7 +896,7 @@ alerting:
     apiVersion: 1
     groups:
       - orgId: 1
-        name: '{{ .Chart.Name }}_microservice_alert_group'
+        name: '{{ `{{ .Chart.Name }}_microservice_alert_group` }}' # ใช้ Backtick ครอบ เพื่อหลีกเลี่ยงไม่ให้ Helm มองเป็นฟังก์ชันของมันเองก่อนเวลาอันควร
         folder: microservice_alerts
         interval: 60s
         rules:
@@ -906,9 +906,8 @@ alerting:
             condition: A
             data:
               - refId: A
-                datasourceUid: 'Prometheus' # ระบุ UID ของโปรมีธีอุสของคุณ
+                datasourceUid: 'Prometheus'
                 model:
-                  # คิวรีหา Error Rate (%) ของ gRPC บน Frontend ของ Microservice Demo
                   expr: 'sum(rate(grpc_server_handled_total{grpc_code=~"Unknown|Internal|DataLoss|Unavailable", service="frontend"}[5m])) / sum(rate(grpc_server_handled_total{service="frontend"}[5m])) * 100 > 5'
                   intervalMs: 1000
                   maxDataPoints: 43200
@@ -940,7 +939,8 @@ alerting:
             for: 5m
             annotations:
               summary: "A pod in microservice-demo has restarted multiple times"
-              description: "Container in pod {{ $labels.pod }} is restarting frequently."
+              # 🚨 จุดที่แก้ไข: ทำการ Escape ตัวแปร $labels.pod ของ Grafana เพื่อป้องกันไม่ให้ Helm นำไปประมวลผลล่วงหน้า
+              description: "Container in pod {{ '{{ $labels.pod }}' }} is restarting frequently."
             labels:
               team: sre_team_1
               severity: warning
