@@ -13,6 +13,8 @@ spec:
           # (Helm-chart apps like microservices-demo are handled by
           # business-helm-applications, so keep them out of this pattern)
           - path: apps/portfolio/overlays/*
+          - path: apps/backstage
+
   template:
     metadata:
       name: '{{path[1]}}' # ผลลัพธ์: portfolio
@@ -26,7 +28,7 @@ spec:
         path: '{{path}}'
       destination:
         server: 'https://kubernetes.default.svc'
-        namespace: '{{path[1]}}-{{path[3]}}'
+        namespace: '{{path[1]}}'
       syncPolicy:
         automated:
           prune: true
