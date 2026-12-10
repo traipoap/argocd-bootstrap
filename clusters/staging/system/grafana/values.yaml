@@ -877,96 +877,126 @@ datasources:
 ## Configure grafana alerting (can be templated)
 ## ref: https://docs.grafana.com/alerting/set-up/provision-alerting-resources/file-provisioning/
 ##
-alerting: {}
-  # policies.yaml:
-  #   apiVersion: 1
-  #   policies:
-  #     - orgId: 1
-  #       receiver: first_uid
-  #
-  # rules.yaml:
-  #   apiVersion: 1
-  #   groups:
-  #     - orgId: 1
-  #       name: '{{ .Chart.Name }}_my_rule_group'
-  #       folder: my_first_folder
-  #       interval: 60s
-  #       rules:
-  #         - uid: my_id_1
-  #           title: my_first_rule
-  #           condition: A
-  #           data:
-  #             - refId: A
-  #               datasourceUid: '-100'
-  #               model:
-  #                 conditions:
-  #                   - evaluator:
-  #                       params:
-  #                         - 3
-  #                       type: gt
-  #                     operator:
-  #                       type: and
-  #                     query:
-  #                       params:
-  #                         - A
-  #                     reducer:
-  #                       type: last
-  #                     type: query
-  #                 datasource:
-  #                   type: __expr__
-  #                   uid: '-100'
-  #                 expression: 1==0
-  #                 intervalMs: 1000
-  #                 maxDataPoints: 43200
-  #                 refId: A
-  #                 type: math
-  #           dashboardUid: my_dashboard
-  #           panelId: 123
-  #           noDataState: Alerting
-  #           for: 60s
-  #           annotations:
-  #             some_key: some_value
-  #           labels:
-  #             team: sre_team_1
-  #
-  # contactpoints.yaml:
-  #   secret:
-  #     apiVersion: 1
-  #     contactPoints:
-  #       - orgId: 1
-  #         name: cp_1
-  #         receivers:
-  #           - uid: first_uid
-  #             type: pagerduty
-  #             settings:
-  #               integrationKey: XXX
-  #               severity: critical
-  #               class: ping failure
-  #               component: Grafana
-  #               group: app-stack
-  #               summary: |
-  #                 {{ `{{ include "default.message" . }}` }}
-  #
-  # templates.yaml:
-  #   apiVersion: 1
-  #   templates:
-  #     - orgId: 1
-  #       name: my_first_template
-  #       template: |
-  #         {{ `
-  #         {{ define "my_first_template" }}
-  #         Custom notification message
-  #         {{ end }}
-  #         ` }}
-  #
-  # mutetimes.yaml
-  #   apiVersion: 1
-  #   muteTimes:
-  #     - orgId: 1
-  #       name: mti_1
-  #       # refer to https://prometheus.io/docs/alerting/latest/configuration/#time_interval-0
-  #       time_intervals: {}
+alerting:
+  # 1. กำหนดนโยบายการจัดกลุ่มและการส่งแจ้งเตือน (Notification Policies)
+  policies.yaml:
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: telegram_receiver_uid
+        group_by: ["alertname", "team"]
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 4h
+        # ลิงก์ช่องทางการปิดเสียงชั่วคราว (Mute Time)
+        mute_time_intervals: []
 
+  # 2. คอนฟิกตัวอย่าง Alert Rules สำหรับ Microservice Demo
+  rules.yaml:
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: '{{ .Chart.Name }}_microservice_alert_group'
+        folder: microservice_alerts
+        interval: 60s
+        rules:
+          # ตรวจจับ Frontend Error Rate สูงบน Microservice Demo
+          - uid: frontend_err_911
+            title: "Frontend Error Rate Elevated"
+            condition: A
+            data:
+              - refId: A
+                datasourceUid: 'Prometheus' # ระบุ UID ของโปรมีธีอุสของคุณ
+                model:
+                  # คิวรีหา Error Rate (%) ของ gRPC บน Frontend ของ Microservice Demo
+                  expr: 'sum(rate(grpc_server_handled_total{grpc_code=~"Unknown|Internal|DataLoss|Unavailable", service="frontend"}[5m])) / sum(rate(grpc_server_handled_total{service="frontend"}[5m])) * 100 > 5'
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: A
+            dashboardUid: microservice-dashboard-uid
+            panelId: 12
+            noDataState: NoData
+            for: 3m
+            annotations:
+              summary: "Frontend service is returning too many errors"
+              description: "The frontend service error rate has exceeded 5% in the last 5 minutes."
+            labels:
+              team: sre_team_1
+              severity: critical
+
+          # ตรวจจับ Pod ของ Microservice เกิดการ Restart ถี่
+          - uid: k8s_pod_restarts_rule
+            title: "Kubernetes Pod Restart Loop"
+            condition: A
+            data:
+              - refId: A
+                datasourceUid: 'Prometheus'
+                model:
+                  expr: 'rate(kube_pod_container_status_restarts_total{namespace="demo"}[15m]) * 900 > 2'
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: A
+            noDataState: NoData
+            for: 5m
+            annotations:
+              summary: "A pod in microservice-demo has restarted multiple times"
+              description: "Container in pod {{ $labels.pod }} is restarting frequently."
+            labels:
+              team: sre_team_1
+              severity: warning
+
+  # 3. กำหนดค่าการส่งหา Telegram (Contact Points)
+  contactpoints.yaml:
+    secret:
+      apiVersion: 1
+      contactPoints:
+        - orgId: 1
+          name: Telegram_SRE_Channel
+          receivers:
+            - uid: telegram_receiver_uid
+              type: telegram
+              settings:
+                # ⚠️ เปลี่ยนค่า Token และ Chat ID ของคุณที่นี่
+                bottoken: "YOUR_TELEGRAM_BOT_TOKEN"
+                chatid: -100XXXXXXXXXX  # ระบุ Chat ID ของกลุ่ม (หากเป็นกลุ่มมักขึ้นต้นด้วยเลขลบ -100)
+                # ใช้ Template สวยงามที่เรากำหนดด้านล่างเพื่อแสดงผลข้อความ
+                message: |
+                  {{ `{{ template "telegram_custom_alert" . }}` }}
+              disableResolveMessage: false # ส่งข้อความแจ้งเมื่อปัญหานั้นถูกแก้ไขเรียบร้อยแล้ว (Resolved)
+
+  # 4. ออกแบบหน้าตาข้อความแจ้งเตือนผ่าน Telegram (Template)
+  templates.yaml:
+    apiVersion: 1
+    templates:
+      - orgId: 1
+        name: telegram_custom_template
+        template: |
+          {{ `
+          {{ define "telegram_custom_alert" }}
+          {{ if eq .Status "firing" }}🚨 *ALERT FIRING* 🚨{{ else }}✅ *RESOLVED* ✅{{ end }}
+
+          *Alert:* {{ .CommonLabels.alertname }}
+          *Severity:* {{ .CommonLabels.severity }}
+          *Team:* {{ .CommonLabels.team }}
+
+          *Description:*
+          {{ range .Alerts }}{{ .Annotations.description }}
+          {{ end }}
+          {{ end }}
+          ` }}
+
+  # 5. การตั้งค่าช่วงเวลาที่ไม่ต้องการให้มีการแจ้งเตือน (Mute Times)
+  mutetimes.yaml:
+    apiVersion: 1
+    muteTimes:
+      - orgId: 1
+        name: off_hours_mute
+        # คอนฟิกช่วงเวลาที่ไม่ต้องการให้ส่งแจ้งเตือน (อิงตามฟอร์แมต Prometheus)
+        time_intervals:
+          - weekdays: ['saturday', 'sunday']
+            time_intervals:
+              - start_time: '00:00'
+                end_time: '23:59'
 ## Configure notifiers
 ## ref: http://docs.grafana.org/administration/provisioning/#alert-notification-channels
 ##
