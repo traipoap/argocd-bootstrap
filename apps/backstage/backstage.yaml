@@ -16,8 +16,7 @@ spec:
     spec:
       containers:
         - name: backstage
-          # image: ghcr.io/traipoap/backstage:0.0.1
-          image: quay.io/janus-idp/backstage-showcase:1.3.0
+          image: ghcr.io/traipoap/backstage:0.0.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
