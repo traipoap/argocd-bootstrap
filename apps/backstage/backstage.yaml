@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: backstage
-          image: backstage:1.57.4
+          image: janus-idp/backstage-showcase
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
