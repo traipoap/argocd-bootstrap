@@ -884,7 +884,7 @@ alerting:
     policies:
       - orgId: 1
         # 🚨 แก้ไขจุดนี้: เปลี่ยนจาก UID เป็น NAME ของ Contact Point ด้านล่าง
-        receiver: Telegram_SRE_Channel
+        receiver: telegram
         group_by: ["alertname", "team"]
         group_wait: 30s
         group_interval: 5m
@@ -906,7 +906,7 @@ alerting:
             condition: A
             data:
               - refId: A
-                datasourceUid: 'Prometheus'
+                datasourceUid: 'prometheus'
                 # 🚨 จุดที่แก้ไข: กำหนดช่วงเวลาดึงข้อมูลย้อนหลัง 5 นาที (300 วินาที)
                 relativeTimeRange:
                   from: 300
@@ -933,7 +933,7 @@ alerting:
             condition: A
             data:
               - refId: A
-                datasourceUid: 'Prometheus'
+                datasourceUid: 'prometheus'
                 # 🚨 จุดที่แก้ไข: กำหนดช่วงเวลาดึงข้อมูลย้อนหลัง 15 นาที (900 วินาที) ให้สอดคล้องกับ [15m] ใน PromQL
                 relativeTimeRange:
                   from: 900
