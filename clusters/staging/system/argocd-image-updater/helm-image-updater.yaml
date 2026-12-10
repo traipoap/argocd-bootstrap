@@ -25,64 +25,64 @@ spec:
           manifestTargets:
             helm:
               name: "adService.image.repository"
-              tag: "adService.image.tag"
+              tag: "adService.image.name"
         - alias: "cartservice"
           imageName: "ghcr.io/traipoap/cartservice"
           manifestTargets:
             helm:
               name: "cartService.image.repository"
-              tag: "cartService.image.tag"
+              tag: "cartService.image.name"
         - alias: "checkoutservice"
           imageName: "ghcr.io/traipoap/checkoutservice"
           manifestTargets:
             helm:
               name: "checkoutService.image.repository"
-              tag: "checkoutService.image.tag"
+              tag: "checkoutService.image.name"
         - alias: "currencyservice"
           imageName: "ghcr.io/traipoap/currencyservice"
           manifestTargets:
             helm:
               name: "currencyService.image.repository"
-              tag: "currencyService.image.tag"
+              tag: "currencyService.image.name"
         - alias: "emailservice"
           imageName: "ghcr.io/traipoap/emailservice"
           manifestTargets:
             helm:
               name: "emailService.image.repository"
-              tag: "emailService.image.tag"
+              tag: "emailService.image.name"
         - alias: "frontend"
           imageName: "ghcr.io/traipoap/frontend"
           manifestTargets:
             helm:
               name: "frontend.image.repository"
-              tag: "frontend.image.tag"
+              tag: "frontend.image.name"
         - alias: "loadgenerator"
           imageName: "ghcr.io/traipoap/loadgenerator"
           manifestTargets:
             helm:
               name: "loadGenerator.image.repository"
-              tag: "loadGenerator.image.tag"
+              tag: "loadGenerator.image.name"
         - alias: "paymentservice"
           imageName: "ghcr.io/traipoap/paymentservice"
           manifestTargets:
             helm:
               name: "paymentService.image.repository"
-              tag: "paymentService.image.tag"
+              tag: "paymentService.image.name"
         - alias: "productcatalogservice"
           imageName: "ghcr.io/traipoap/productcatalogservice"
           manifestTargets:
             helm:
               name: "productCatalogService.image.repository"
-              tag: "productCatalogService.image.tag"
+              tag: "productCatalogService.image.name"
         - alias: "recommendationservice"
           imageName: "ghcr.io/traipoap/recommendationservice"
           manifestTargets:
             helm:
               name: "recommendationService.image.repository"
-              tag: "recommendationService.image.tag"
+              tag: "recommendationService.image.name"
         - alias: "shippingservice"
           imageName: "ghcr.io/traipoap/shippingservice"
           manifestTargets:
             helm:
               name: "shippingService.image.repository"
-              tag: "shippingService.image.tag"
+              tag: "shippingService.image.name"
