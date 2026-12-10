@@ -883,12 +883,12 @@ alerting:
     apiVersion: 1
     policies:
       - orgId: 1
-        receiver: telegram_receiver_uid
+        # 🚨 แก้ไขจุดนี้: เปลี่ยนจาก UID เป็น NAME ของ Contact Point ด้านล่าง
+        receiver: Telegram_SRE_Channel
         group_by: ["alertname", "team"]
         group_wait: 30s
         group_interval: 5m
         repeat_interval: 4h
-        # ลิงก์ช่องทางการปิดเสียงชั่วคราว (Mute Time)
         mute_time_intervals: []
 
   # 2. คอนฟิกตัวอย่าง Alert Rules สำหรับ Microservice Demo
@@ -952,18 +952,17 @@ alerting:
       apiVersion: 1
       contactPoints:
         - orgId: 1
-          name: Telegram_SRE_Channel
+          name: Telegram_SRE_Channel  # 👈 ชื่อนี้ (Name) จะต้องไปตรงกับ receiver ด้านบนสุด
           receivers:
             - uid: telegram_receiver_uid
               type: telegram
               settings:
-                # ⚠️ เปลี่ยนค่า Token และ Chat ID ของคุณที่นี่
+                # ⚠️ ตรวจสอบ Bot Token และ Chat ID ของคุณ
                 bottoken: "YOUR_TELEGRAM_BOT_TOKEN"
-                chatid: -100XXXXXXXXXX  # ระบุ Chat ID ของกลุ่ม (หากเป็นกลุ่มมักขึ้นต้นด้วยเลขลบ -100)
-                # ใช้ Template สวยงามที่เรากำหนดด้านล่างเพื่อแสดงผลข้อความ
+                chatid: -100XXXXXXXXXX
                 message: |
                   {{ `{{ template "telegram_custom_alert" . }}` }}
-              disableResolveMessage: false # ส่งข้อความแจ้งเมื่อปัญหานั้นถูกแก้ไขเรียบร้อยแล้ว (Resolved)
+              disableResolveMessage: false
 
   # 4. ออกแบบหน้าตาข้อความแจ้งเตือนผ่าน Telegram (Template)
   templates.yaml:
