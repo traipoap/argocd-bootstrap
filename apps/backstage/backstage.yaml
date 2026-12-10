@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: backstage
-          image: backstage:1.0.0
+          image: backstage:1.57.4
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
