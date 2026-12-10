@@ -5,7 +5,7 @@ resources:
   - frontend.yaml
 images:
   - name: ghcr.io/traipoap/backend-portfolio
-    newTag: 5df9ce8
+    newTag: b092028
     newName: ghcr.io/traipoap/backend-portfolio
   - name: ghcr.io/traipoap/frontend-portfolio
     newTag: b092028
