@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: backstage
-          image: janus-idp/backstage-showcase
+          image: ghcr.io/backstage/charts/backstage:2.12.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
