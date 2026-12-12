@@ -8,7 +8,7 @@ images:
     newTag: b092028
     newName: ghcr.io/traipoap/backend-portfolio
   - name: ghcr.io/traipoap/frontend-portfolio
-    newTag: b092028
+    newTag: 64897fc
     newName: ghcr.io/traipoap/frontend-portfolio
 patches:
   - path: patch-config.yaml
