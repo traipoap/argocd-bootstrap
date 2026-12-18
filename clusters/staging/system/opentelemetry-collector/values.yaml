@@ -320,6 +320,15 @@ config:
       check_interval: 5s
       limit_mib: 300
       spike_limit_mib: 60
+    # Filter processor: keep only error/important logs, drop the rest.
+    # Applied to the logs pipeline only — traces/metrics are not affected.
+    filter/error_logs:
+      error_mode: ignore
+      logs:
+        log_record:
+          # Keep logs with severity ERROR (17) or higher (FATAL = 21), or
+          # whose body mentions error-like keywords (case-insensitive).
+          - 'SeverityNumber >= 17 or IsMatch(body, "(?i)error|fatal|panic|critical|exception|fail|timeout|denied|refused|unavailable")'
     # Resource detection for Kubernetes
     resourcedetection:
       detectors: [env, system]
@@ -464,7 +473,7 @@ config:
       # Logs pipeline - receive OTLP logs and forward to Loki
       logs:
         receivers: [otlp, filelog]
-        processors: [memory_limiter, k8sattributes, resource, resourcedetection, attributes, batch]
+        processors: [memory_limiter, filter/error_logs, k8sattributes, resource, resourcedetection, attributes, batch]
         exporters: [otlphttp/loki]
 
 # Helm currently has an issue (https://github.com/helm/helm/pull/12879) when using null to remove
