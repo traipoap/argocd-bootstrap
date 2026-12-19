@@ -301,6 +301,14 @@ config:
           # ปรับเลข 1000 ตามหน่วย latency ของแอป (เช่น 1000 ms = 1 วินาที)
           expr: 'attributes.status matches "^[123]\\d\\d$" and int(attributes.latency) < 1000'
 
+        # ด่านกรองที่ 3 (ทุก Namespace): เก็บเฉพาะ log ที่มีระดับ Error/Warning หรือร้ายแรง
+        # เงื่อนไข: ผ่านเมื่อ body มี keywords ระดับ Error/Warning หรือเป็น log ของ apps ที่มี status (4xx/5xx/ช้า จากด่านที่ 2)
+        # หมายเหตุ: log ระดับ INFO อื่นๆ จะถูกทิ้งทั้งหมด — ถ้าต้องการเก็บ keywords เพิ่มเติม ให้เติมลงใน list ด้านล่าง
+        - type: filter
+          id: keep-only-error-and-warning
+          expr: >-
+            not (body matches "(?i)\\b(err|warn|fatal|crit|severe|panic|emerg|alert|exception)" or attributes.status != nil)
+
     # Host metrics receiver
     # hostmetrics:
     #   collection_interval: 30s
