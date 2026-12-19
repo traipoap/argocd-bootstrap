@@ -885,7 +885,7 @@ alerting:
       - orgId: 1
         # receiver ต้องตรงกับ name ของ Contact Point ใน contactpoints.yaml ด้านล่าง
         # (ค่าเดิม 'telegram' ไม่มีอยู่จริง -> Grafana provision policies.yaml ล้มเหลว)
-        receiver: Telegram_SRE_Channel
+        receiver: Telegram
         group_by: ["alertname", "team"]
         group_wait: 30s
         group_interval: 5m
@@ -1061,6 +1061,10 @@ dashboardProviders:
      type: file
      disableDeletion: false
      editable: true
+     # Allow saving provisioned dashboards from the UI. UI edits persist in
+     # the Grafana DB until the JSON in git changes (git wins afterwards) -
+     # for structural changes prefer editing the JSON in git.
+     allowUiUpdates: true
      options:
        path: /var/lib/grafana/dashboards/default
 
@@ -1101,10 +1105,16 @@ dashboards:
     # two cAdvisor metrics (container_cpu_usage_seconds_total /
     # container_memory_working_set_bytes), so its CPU/Memory utilization panels
     # keep working.
+    # Vendored from grafana.com gnetId 21742 rev 1 with every datasource
+    # reference pinned to this cluster's Prometheus UID (PBFA97CFB590B2093,
+    # same UID the alert rules use). The gnetId download pipeline cannot fix
+    # this dashboard: its new-style datasource objects ("${DS_PROMETHEUS}",
+    # "$datasource", "prometheus" uids) stay unresolvable under file
+    # provisioning, which made panels show "No data" until edited by hand.
+    # NOTE: if the Grafana DB is ever reset the datasource gets a new UID -
+    # update it here and in the alerting rules together.
     kube-state-metrics-v2:
-      gnetId: 21742  # Kube State Metrics v2
-      revision: 1
-      datasource: Prometheus
+      file: dashboards/kube-state-metrics-v2.json
   # default:
   #   some-dashboard:
   #     json: |
