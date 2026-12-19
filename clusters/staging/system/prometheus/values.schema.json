@@ -675,6 +675,10 @@
                     "post_relabel_configs": {
                         "description": "Templated YAML block-scalar relabel rules inserted after relabel_configs.",
                         "type": "string"
+                    },
+                    "metric_relabel_configs": {
+                        "description": "Metric relabel rules applied after scraping, e.g. to drop unused high-cardinality metric families.",
+                        "type": "array"
                     }
                 }
             }

@@ -806,7 +806,7 @@ server:
 ## `pre_relabel_configs` and `post_relabel_configs` accept templated YAML block-scalar strings.
 ## Their rendered rules are inserted before and after the chart-managed `relabel_configs`, respectively.
 ## ref. https://prometheus.io/docs/prometheus/latest/configuration/configuration/#scrape_config
-# @schema additionalProperties: {type: object, properties: {pre_relabel_configs: {type: string}, post_relabel_configs: {type: string}}}
+# @schema additionalProperties: {type: object, properties: {pre_relabel_configs: {type: string}, post_relabel_configs: {type: string}, metric_relabel_configs: {type: array}}}
 scrapeConfigs:
   prometheus:
     enabled: true
@@ -847,14 +847,12 @@ scrapeConfigs:
         regex: __meta_kubernetes_node_label_(.+)
     pre_relabel_configs: ""
     post_relabel_configs: ""
-  # Disabled to cut Prometheus server RAM (cAdvisor is the highest-cardinality
-  # scrape job). Consequence: the Grafana "Kube State Metrics v2" dashboard
-  # (gnetId 21742) CPU/Memory utilization panels will show no data. To keep those
-  # panels working at ~the same RAM saving instead, set enabled: true and add:
-  #   metric_relabel_configs:
-  #     - action: keep
-  #       source_labels: [__name__]
-  #       regex: ^container_(cpu_usage_seconds_total|memory_working_set_bytes)$
+  # Trimmed to cut Prometheus server RAM: cAdvisor is the highest-cardinality
+  # scrape job. Only the two metrics used by the Grafana "Kube State Metrics v2"
+  # dashboard (gnetId 21742) are kept; every other container_* family (network,
+  # filesystem, cfs throttling, detailed memory, etc.) is dropped before it
+  # reaches the TSDB. To keep an extra family for ad-hoc queries, add it to the
+  # regex in metric_relabel_configs below.
   kubernetes-nodes-cadvisor:
     enabled: true
     job_name: ""
@@ -871,6 +869,13 @@ scrapeConfigs:
         regex: __meta_kubernetes_node_label_(.+)
       - source_labels: [__metrics_path__]
         target_label: metrics_path
+    # Drop every cAdvisor metric family except the two the Grafana dashboard
+    # (gnetId 21742) queries; metric_relabel_configs runs after scraping, so
+    # dropped series never enter the TSDB.
+    metric_relabel_configs:
+      - action: keep
+        source_labels: [__name__]
+        regex: ^container_(cpu_usage_seconds_total|memory_working_set_bytes)$
     pre_relabel_configs: ""
     post_relabel_configs: ""
   kubernetes-service-endpoints:

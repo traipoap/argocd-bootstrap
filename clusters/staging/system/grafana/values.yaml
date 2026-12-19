@@ -1076,12 +1076,12 @@ dashboards:
       gnetId: 1860  # Node Exporter Full
       revision: 37
       datasource: Prometheus
-    # Replaced "Kubernetes Pods" (gnetId 6417, cAdvisor-based) so the
-    # kubernetes-nodes-cadvisor scrape job can stay disabled to cut Prometheus
-    # server RAM (see clusters/staging/system/prometheus/values.yaml).
-    # This dashboard is kube-state-metrics based. Note: its "CPU Utilization"
-    # and "Memory Utilization" panels query container_cpu_usage_seconds_total /
-    # container_memory_working_set_bytes and will show no data while cAdvisor is off.
+    # Replaced "Kubernetes Pods" (gnetId 6417, cAdvisor-based) to cut Prometheus
+    # server RAM (see clusters/staging/system/prometheus/values.yaml): the
+    # kubernetes-nodes-cadvisor job is kept but trimmed to only this dashboard's
+    # two cAdvisor metrics (container_cpu_usage_seconds_total /
+    # container_memory_working_set_bytes), so its CPU/Memory utilization panels
+    # keep working.
     kube-state-metrics-v2:
       gnetId: 21742  # Kube State Metrics v2
       revision: 1
