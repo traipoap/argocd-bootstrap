@@ -847,8 +847,16 @@ scrapeConfigs:
         regex: __meta_kubernetes_node_label_(.+)
     pre_relabel_configs: ""
     post_relabel_configs: ""
+  # Disabled to cut Prometheus server RAM (cAdvisor is the highest-cardinality
+  # scrape job). Consequence: the Grafana "Kube State Metrics v2" dashboard
+  # (gnetId 21742) CPU/Memory utilization panels will show no data. To keep those
+  # panels working at ~the same RAM saving instead, set enabled: true and add:
+  #   metric_relabel_configs:
+  #     - action: keep
+  #       source_labels: [__name__]
+  #       regex: ^container_(cpu_usage_seconds_total|memory_working_set_bytes)$
   kubernetes-nodes-cadvisor:
-    enabled: true
+    enabled: false
     job_name: ""
     scheme: https
     tls_config:
