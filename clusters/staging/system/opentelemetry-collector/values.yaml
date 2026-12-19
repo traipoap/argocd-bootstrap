@@ -824,7 +824,7 @@ service:
   # However, to enable it on mode = daemonset, its creation must be explicitly enabled
   enabled: true
 
-  type: LoadBalancer
+  type: ClusterIP
   # Supported values: PreferClose (deprecated in K8s 1.33+), PreferSameZone, PreferSameNode
   # trafficDistribution: PreferClose
   # type: LoadBalancer
