@@ -302,16 +302,16 @@ config:
           expr: 'attributes.status matches "^[123]\\d\\d$" and int(attributes.latency) < 1000'
 
     # Host metrics receiver
-    hostmetrics:
-      collection_interval: 30s
-      scrapers:
-        cpu:
-        disk:
-        filesystem:
-        load:
-        memory:
-        network:
-        paging:
+    # hostmetrics:
+    #   collection_interval: 30s
+    #   scrapers:
+    #     cpu:
+    #     disk:
+    #     filesystem:
+    #     load:
+    #     memory:
+    #     network:
+    #     paging:
 
   processors:
     # Batch processor for better performance (smaller batches = less in-flight memory)
