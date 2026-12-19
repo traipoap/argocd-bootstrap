@@ -31,7 +31,7 @@ presets:
   # See https://opentelemetry.io/docs/kubernetes/collector/components/#filelog-receiver for details on the receiver.
   logsCollection:
     enabled: true
-    includeCollectorLogs: true
+    includeCollectorLogs: false
     # -- Enabling this writes checkpoints in /var/lib/otelcol/ host directory.
     # Note this changes collector's user to root, so that it can write to host directory.
     storeCheckpoints: true
@@ -44,7 +44,7 @@ presets:
   # Best used with mode = daemonset.
   # See https://opentelemetry.io/docs/kubernetes/collector/components/#host-metrics-receiver for details on the receiver.
   hostMetrics:
-    enabled: true
+    enabled: false
   # Configures the Kubernetes Processor to add Kubernetes metadata.
   # Adds the k8s_attributes processor to all the pipelines
   # and adds a preset of minimum required RBAC rules to ClusterRole.
@@ -64,14 +64,14 @@ presets:
   # Best used with mode = daemonset.
   # See https://opentelemetry.io/docs/kubernetes/collector/components/#kubeletstats-receiver for details on the receiver.
   kubeletMetrics:
-    enabled: true
+    enabled: false
   # Configures the collector to collect kubernetes events.
   # Adds the k8sobjects receiver to the logs pipeline
   # and collects kubernetes events by default.
   # Best used with mode = deployment or statefulset.
   # See https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-objects-receiver for details on the receiver.
   kubernetesEvents:
-    enabled: true
+    enabled: false
     # -- When enabled, the preset uses the k8s_events receiver instead of k8sobjects. Will default to true in a future release.
     useK8sEventsReceiver: true
   # Collects Kubernetes objects via the k8sobjects receiver in pull mode (default interval: 1h).
@@ -118,7 +118,7 @@ presets:
   # When used as a daemonset or with multiple replicas, leader election is set up to prevent duplication.
   # See https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-cluster-receiver for details on the receiver.
   clusterMetrics:
-    enabled: true
+    enabled: false
     # When enabled with mode = daemonset or with multiple replicas, leader election is set up to prevent telemetry duplication.
     # disableLeaderElection: false
   # Configures the collector to collect logs and metrics from pods with specific annotations.
@@ -151,7 +151,7 @@ presets:
   # Typically used to resolve the 'k8s.cluster.name' resource attribute.
   # See https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor for details.
   resourceDetection:
-    enabled: false
+    enabled: true
     env:
       enabled: true
     k8s_api:
