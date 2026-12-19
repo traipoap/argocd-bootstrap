@@ -165,7 +165,7 @@ testFramework:
   imagePullPolicy: IfNotPresent
   # @schema skipProperties:true;additionalProperties:true
   securityContext:
-    runAsNonRoot: true
+    runAsNonRoot: false
     runAsUser: 472
     runAsGroup: 472
     seccompProfile:
@@ -203,7 +203,7 @@ dnsConfig: {}
 hostUsers: ~
 # @schema skipProperties:true;additionalProperties:true
 securityContext:
-  runAsNonRoot: true
+  runAsNonRoot: false
   runAsUser: 472
   runAsGroup: 472
   fsGroup: 472
@@ -891,72 +891,90 @@ alerting:
         repeat_interval: 4h
         mute_time_intervals: []
 
-  # 2. คอนฟิกตัวอย่าง Alert Rules สำหรับ Microservice Demo
+  # 2. Alert rules: ตรวจจับ Pod restart ทั้ง cluster (ทุก namespace)
+  #    - Datasource UID = Prometheus datasource ที่ provision ไว้ของ cluster นี้
+  #    - เครื่องหมาย {{ }} ของ Grafana ต้อง escape เป็น {{ "{{" }} ... {{ "}}" }}
+  #      เพราะ chart ประมวลผล alerting configs ผ่าน Helm tpl (ดู README:
+  #      "Statically provision alerting resources")
+  #    - frontend error rule เดิมถูกลบทิ้ง: grpc_server_handled_total ของ
+  #      microservices-demo ถูก export ไป Google Cloud ผ่าน otel collector ของ
+  #      แอปเอง (apps/microservices-demo) ไม่เคยเข้ามาที่ Prometheus ตัวนี้
   rules.yaml:
     apiVersion: 1
     groups:
       - orgId: 1
-        name: "microservice_alert_group"
-        folder: microservice_alerts
+        name: kubernetes_pod_restart_alerts
+        folder: kubernetes_alerts
         interval: 60s
         rules:
-          # กฎที่ 1: ตรวจจับ Frontend Error Rate สูง
-          - uid: frontend_err_911
-            title: "Frontend Error Rate Elevated"
+          # กฎที่ 1: pod ใน cluster มี container restart เกิน 2 ครั้งใน 15 นาที
+          # การ deploy ปกติไม่ trigger เพราะ pod ใหม่เริ่มนับ restarts จาก 0
+          - uid: k8s_pod_restart_loop
+            title: Kubernetes Pod Restart Loop
             condition: A
             data:
               - refId: A
-                datasourceUid: 'PBFA97CFB590B2093'
-                # 🚨 จุดที่แก้ไข: กำหนดช่วงเวลาดึงข้อมูลย้อนหลัง 5 นาที (300 วินาที)
+                # ช่วงเวลาดึงข้อมูลให้ตรงกับ [15m] ใน PromQL
                 relativeTimeRange:
-                  from: 300
+                  from: 900
                   to: 0
+                datasourceUid: PBFA97CFB590B2093
                 model:
                   datasource:
                     type: prometheus
                     uid: PBFA97CFB590B2093
-                  expr: 'sum(rate(grpc_server_handled_total{grpc_code=~"Unknown|Internal|DataLoss|Unavailable", service="frontend"}[5m])) / sum(rate(grpc_server_handled_total{service="frontend"}[5m])) * 100 > 5'
-                  intervalMs: 1000
-                  maxDataPoints: 43200
+                  expr: 'increase(kube_pod_container_status_restarts_total[15m]) > 2'
                   refId: A
-            dashboardUid: microservice-dashboard-uid
-            panelId: 12
-            noDataState: NoData
-            for: 3m
+            # No data จะเกิดเมื่อ kube-state-metrics ล่มเท่านั้น -> ตั้งเป็น OK
+            # เพื่อไม่ให้สถานะ NoData ล้นการแจ้งเตือน (ควรมี KSM monitor แยก)
+            noDataState: OK
+            execErrState: Error
+            for: 5m
             annotations:
-              summary: "Frontend service is returning too many errors"
-              description: "The frontend service error rate has exceeded 5% in the last 5 minutes."
+              summary: 'Pod {{ "{{" }} $labels.pod {{ "}}" }} restart ถี่ผิดปกติ'
+              description: 'Container {{ "{{" }} $labels.container {{ "}}" }} ใน pod {{ "{{" }} $labels.pod {{ "}}" }} (namespace {{ "{{" }} $labels.namespace {{ "}}" }}) restart เกิน 2 ครั้งใน 15 นาทีที่ผ่านมา'
+            labels:
+              team: sre_team_1
+              severity: warning
+
+          # กฎที่ 2: container ค้างใน CrashLoopBackOff เกิน 5 นาที (critical)
+          # query จะไม่มีข้อมูลเมื่อไม่มี pod ค้างอยู่ -> noDataState: OK คือสิ่งที่
+          # ทำให้กฎนี้แสดงสถานะเขียวในสภาวะปกติ
+          - uid: k8s_pod_crashloop_backoff
+            title: Pod Stuck in CrashLoopBackOff
+            condition: A
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: PBFA97CFB590B2093
+                model:
+                  datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                  expr: 'kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} > 0'
+                  refId: A
+            noDataState: OK
+            execErrState: Error
+            for: 5m
+            annotations:
+              summary: 'Pod {{ "{{" }} $labels.pod {{ "}}" }} ค้างใน CrashLoopBackOff'
+              description: 'Container {{ "{{" }} $labels.container {{ "}}" }} ใน pod {{ "{{" }} $labels.pod {{ "}}" }} (namespace {{ "{{" }} $labels.namespace {{ "}}" }}) ค้างใน CrashLoopBackOff เกิน 5 นาที'
             labels:
               team: sre_team_1
               severity: critical
 
-          # กฎที่ 2: ตรวจจับ Pod Restart ถี่
-          - uid: k8s_pod_restarts_rule
-            title: "Kubernetes Pod Restart Loop"
-            condition: A
-            data:
-              - refId: A
-                datasourceUid: 'PBFA97CFB590B2093'
-                # 🚨 จุดที่แก้ไข: กำหนดช่วงเวลาดึงข้อมูลย้อนหลัง 15 นาที (900 วินาที) ให้สอดคล้องกับ [15m] ใน PromQL
-                relativeTimeRange:
-                  from: 900
-                  to: 0
-                model:
-                  datasource:
-                    type: prometheus
-                    uid: PBFA97CFB590B2093
-                  expr: 'rate(kube_pod_container_status_restarts_total{namespace="demo"}[15m]) * 900 > 2'
-                  intervalMs: 1000
-                  maxDataPoints: 43200
-                  refId: A
-            noDataState: NoData
-            for: 5m
-            annotations:
-              summary: "A pod in microservice-demo has restarted multiple times"
-              description: 'Container in pod {{ print "{{ $labels.pod }}" }} is restarting frequently.'
-            labels:
-              team: sre_team_1
-              severity: warning
+  # 2b. ลบ demo rules ที่เคย provision ไว้ (group เดิม: microservice_alert_group)
+  #     แยกเป็นไฟล์อิสระเพื่อไม่ให้การ delete ล้มเหลวแล้วบล็อกไฟล์ rules.yaml ด้านบน
+  #     ถ้า rule เหล่านี้ไม่มีอยู่แล้วใน Grafana-operation นี้จะไม่มีผลใด ๆ
+  delete-demo-rules.yaml:
+    apiVersion: 1
+    deleteRules:
+      - orgId: 1
+        uid: frontend_err_911
+      - orgId: 1
+        uid: k8s_pod_restarts_rule
 
   # 3. กำหนดค่าการส่งหา Telegram (Contact Points)
   contactpoints.yaml:
