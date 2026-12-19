@@ -606,7 +606,6 @@ ports:
     servicePort: 4317
     hostPort: 4317
     protocol: TCP
-    nodePort: 30317
     appProtocol: grpc
   otlp-http:
     enabled: true
