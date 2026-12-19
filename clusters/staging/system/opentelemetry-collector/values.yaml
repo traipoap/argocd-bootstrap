@@ -6,7 +6,7 @@ nameOverride: ""
 fullnameOverride: ""
 
 # -- Valid values are "daemonset", "deployment", and "statefulset".
-mode: "daemonset"
+mode: "statefulset"
 
 # -- Override the default apiVersion for custom controllers or for testing new API versions.
 apiVersion: "apps/v1"
