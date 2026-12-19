@@ -265,7 +265,7 @@ config:
         - /var/log/pods/*_loki*_*/*/*.log
         - /var/log/pods/*_promtail*_*/*/*.log
         - /var/log/pods/*_alloy*_*/*/*.log
-        # 2. ตัด Namespace ระบบของ K8s ที่พ่น Log เยอะเกินจำเป็น
+        # 2. ตัด Namespace ระบบของ K8s ที่ไม่จำเป็น
         - /var/log/pods/kube-system_*/*/*.log
         - /var/log/pods/kube-public_*/*/*.log
         - /var/log/pods/kube-node-lease_*/*/*.log
@@ -273,20 +273,26 @@ config:
       include_file_path: true
       include_file_name: false
       operators:
-        # แกะ Containerd/CRI log พร้อมดึง k8s.namespace/pod/uid/container ให้อัตโนมัติ
+        # 1. แกะ Containerd/CRI log พร้อมดึง k8s.namespace/pod/uid/container
         - type: container
           id: container-parser
           add_metadata_from_filepath: true
 
-        # ด่านกรองที่ 1: ทิ้ง Healthcheck, Probe, Metrics Scrape และ DEBUG/TRACE ทั้งหมด
+        # 2. รวมบรรทัดย่อหน้าของ Stack Trace / Traceback ให้ติดไปกับบรรทัดหัวเรื่อง
+        - type: recombine
+          id: multiline-recombine
+          combine_field: body
+          is_first_entry: 'body matches "^[^\\s]"'
+          max_log_size: 102400
+
+        # 3. ตัด Healthcheck และ Metrics Scrape ทิ้งทันทีไม่ต้องประมวลผลต่อ
         - type: filter
-          id: drop-probes-and-debug
+          id: drop-probes
           expr: >-
             body matches "(?i)(GET|HEAD) /(healthz?|readyz?|livez?|metrics|ping)\\b" or
-            body matches "(?i)\\b(kube-probe|Prometheus/)\\b" or
-            body matches "(?i)(^\\s*\\[?(DEBUG|TRACE)\\]?\\b|\\blevel\\W+(debug|trace)\\b)"
+            body matches "(?i)\\b(kube-probe|Prometheus/)\\b"
 
-        # แกะฟิลด์ CLF เฉพาะใน Namespace apps (ใส่ send_quiet เพื่อให้ Traceback ผ่านได้)
+        # 4. แกะฟิลด์ CLF เฉพาะใน Namespace apps
         - type: regex_parser
           id: clf-parser
           if: 'resource["k8s.namespace.name"] == "apps"'
@@ -294,20 +300,23 @@ config:
           parse_from: body
           regex: '^(?:(?P<date>\d{4}-\d{2}-\d{2}) (?P<time>\d{2}:\d{2}:\d{2})\t)?(?P<ip>[^ ]+) - - \[(?P<ts>[^\]]+)\] "(?P<method>\w+) (?P<path>[^ ]+) (?P<proto>[^"]+)" (?P<status>\d+) (?P<size>[^ ]+) (?P<latency>\d+) "(?P<msg>[^"]+)" \[TraceID: (?P<tid>[^\]]+)\]$'
 
-        # ด่านกรองที่ 2 (เฉพาะ apps): ทิ้ง HTTP 1xx-3xx ที่ทำงานไว เก็บเฉพาะ 4xx/5xx และ Request ที่ช้า
+        # 5. กรณีเป็น CLF Log (มี status): ทิ้ง 1xx-3xx ที่เร็ว เก็บเฉพาะ 4xx/5xx หรือช้า >= 1000ms
         - type: filter
-          id: keep-only-errors-and-slow-requests
-          if: 'resource["k8s.namespace.name"] == "apps" and attributes.status != nil'
-          # ปรับเลข 1000 ตามหน่วย latency ของแอป (เช่น 1000 ms = 1 วินาที)
-          expr: 'attributes.status matches "^[123]\\d\\d$" and int(attributes.latency) < 1000'
+          id: keep-only-clf-errors-and-slow
+          if: 'attributes.status != nil'
+          expr: 'attributes.status matches "^[123][0-9]{2}$" and int(attributes.latency) < 1000'
 
-        # ด่านกรองที่ 3 (ทุก Namespace): เก็บเฉพาะ log ที่มีระดับ Error/Warning หรือร้ายแรง
-        # เงื่อนไข: ผ่านเมื่อ body มี keywords ระดับ Error/Warning หรือเป็น log ของ apps ที่มี status (4xx/5xx/ช้า จากด่านที่ 2)
-        # หมายเหตุ: log ระดับ INFO อื่นๆ จะถูกทิ้งทั้งหมด — ถ้าต้องการเก็บ keywords เพิ่มเติม ให้เติมลงใน list ด้านล่าง
+        # 6. กรณีเป็น Log ทั่วไป (ไม่ใช่ CLF): ทิ้งทุกอย่างที่ "ไม่ใช่" Warning, Error หรือ Crash
         - type: filter
-          id: keep-only-error-and-warning
+          id: keep-only-warn-error-critical
+          if: 'attributes.status == nil'
           expr: >-
-            not (body matches "(?i)\\b(err|warn|fatal|crit|severe|panic|emerg|alert|exception)" or attributes.status != nil)
+            not (
+              body matches "(?i)\\b(warn|warning|err|error|crit|critical|fatal|panic|alert|emerg)\\b" or
+              body matches "(?i)(traceback|exception|oomkilled|outofmemory|crashloop|connection refused|timed? ?out)" or
+              body matches "^[WEF][0-9]{4}\\s" or
+              body matches "HTTP/[0-9.]+\" [45][0-9]{2}\\b"
+            )
 
     # Host metrics receiver
     # hostmetrics:
