@@ -856,7 +856,7 @@ scrapeConfigs:
   #       source_labels: [__name__]
   #       regex: ^container_(cpu_usage_seconds_total|memory_working_set_bytes)$
   kubernetes-nodes-cadvisor:
-    enabled: false
+    enabled: true
     job_name: ""
     scheme: https
     tls_config:
