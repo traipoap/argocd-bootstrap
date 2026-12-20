@@ -10,7 +10,7 @@ metadata:
     cert-manager.io/cluster-issuer: "cluster-ca-issuer"
 spec:
   # gatewayClassName: istio
-  gatewayClassName: io.cilium/gateway-controller
+  gatewayClassName: cilium
   listeners:
   - name: http-fluxweb
     protocol: HTTP
