@@ -885,7 +885,7 @@ alerting:
       - orgId: 1
         # receiver ต้องตรงกับ name ของ Contact Point ใน contactpoints.yaml ด้านล่าง
         # (ค่าเดิม 'telegram' ไม่มีอยู่จริง -> Grafana provision policies.yaml ล้มเหลว)
-        receiver: Telegram
+        receiver: Telegram_SRE_Channel
         group_by: ["alertname", "team"]
         group_wait: 30s
         group_interval: 5m
