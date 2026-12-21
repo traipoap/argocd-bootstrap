@@ -4,9 +4,8 @@ metadata:
   name: app-gateway
   namespace: istio-system
   annotations:
-    # Name ref: value must be the name of a ClusterIssuer.
-    # The CA issuer is named "cluster-ca-issuer" (infrastructure/configs/cert-manager/ca-issuer.yaml);
     cert-manager.io/cluster-issuer: "cluster-ca-issuer"
+    networking.istio.io/service-type: NodePort
 spec:
   gatewayClassName: istio
   listeners:
