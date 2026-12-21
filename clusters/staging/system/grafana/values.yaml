@@ -833,6 +833,10 @@ datasources:
     datasources:
     - name: Prometheus
       type: prometheus
+      # UID ถูก pin ไว้ Because alert rules ด้านล่าง (alerting.rules.yaml)
+      # อ้างถึง datasourceUid = PBFA97CFB590B2093 ถ้าไม่ pin Grafana
+      # จะสุ่ม UID ใหม่ทุกครั้งที่ DB ถูกรีเซ็ต แล้ว rule จะพัง (datasource not found)
+      uid: PBFA97CFB590B2093
       url: http://infra-prometheus-server.prometheus.svc.cluster.local  # Adjust namespace if different
       access: proxy
       isDefault: true
@@ -877,6 +881,14 @@ datasources:
 ## Configure grafana alerting (can be templated)
 ## ref: https://docs.grafana.com/alerting/set-up/provision-alerting-resources/file-provisioning/
 ##
+## ⚠️ หมายเหตุสำคัญ: resource ทั้งหมดใต้ alerting: นี้ถูก provision ผ่านไฟล์
+## (mount ที่ /etc/grafana/provisioning/alerting) ซึ่ง Grafana กำหนดให้
+## "read-only" ใน UI — แก้ในหน้าเว็บไม่ได้โดยดีไซน์ (ไม่มี flag allowUiUpdates
+## เหมือน dashboards) วิธีแก้ไขที่ถูกต้องตาม GitOps ของ repo นี้คือ:
+##   1. แก้ values.yaml นี้ -> commit -> ให้ ArgoCD sync
+##   2. Pod จะ reload provisioning file เอง (หรือ restart pod ถ้าต้องการ instant)
+## ถ้าอยากแก้ผ่าน UI จริง ๆ ต้องนำ resource ออกจากการ provision แล้วสร้างใหม่ใน UI
+## ซึ่งจะไม่ผ่าน git และจะ conflict กับไฟล์ provisioning ตอน reload ครั้งถัดไป
 alerting:
   # 1. กำหนดนโยบายการจัดกลุ่มและการส่งแจ้งเตือน (Notification Policies)
   policies.yaml:
@@ -1023,9 +1035,12 @@ alerting:
       - orgId: 1
         name: off_hours_mute
         # คอนฟิกช่วงเวลาที่ไม่ต้องการให้ส่งแจ้งเตือน (อิงตามฟอร์แมต Prometheus)
+        # โครงสร้างถูกแก้: ของเดิม nested time_intervals ซ้อนกัน ซึ่ง
+        # Grafana parse ไม่ผ่าน สคีมาที่ถูกต้องคือ time_intervals -> times
+        # (ดู: https://grafana.com/docs/grafana/latest/alerting/set-up/provision-alerting-resources/file-provisioning/)
         time_intervals:
           - weekdays: ['saturday', 'sunday']
-            time_intervals:
+            times:
               - start_time: '00:00'
                 end_time: '23:59'
 ## Configure notifiers
