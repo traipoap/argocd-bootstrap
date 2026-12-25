@@ -4,3 +4,4 @@ ghcr-tags-check.py
 .DS_Store
 apps/backstage/backstage-secrets.yaml
 apps/backstage/postgres-secrets.yaml
+vw-secret.yaml
