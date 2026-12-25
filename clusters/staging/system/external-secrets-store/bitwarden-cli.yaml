@@ -1,0 +1,197 @@
+# Bitwarden CLI sidecar ("bw serve") that exposes the Vaultwarden vault to
+# External Secrets Operator via the webhook provider.
+#
+# IMPORTANT: the ESO webhook store (vw-secret-store.yaml) must point at THIS
+# service, not at the Vaultwarden server directly. `/object/item/<id>` is a
+# bw-serve endpoint; Vaultwarden's own API (/api/ciphers/<id>) requires OAuth
+# bearer tokens and returns a different JSON shape.
+#
+# The bw CLI logs in with the credentials in the `bitwarden-cli-credentials`
+# Secret (created out-of-band, not committed):
+#
+#   kubectl create secret generic bitwarden-cli-credentials \
+#     -n external-secrets-store \
+#     --from-literal=BW_HOST=https://192.168.1.9 \
+#     --from-literal=BW_USERNAME=<vaultwarden-email> \
+#     --from-literal=BW_PASSWORD=<master-password>
+#
+# Reference: https://external-secrets.io/v2.13.0/examples/bitwarden/
+---
+# Vaultwarden presents a self-signed certificate (CN=192.168.1.9, valid
+# 2026-12-20 .. 2027-12-20). The bw CLI is Node-based, so NODE_EXTRA_CA_CERTS
+# makes it trust this certificate (verified working with CLI 2025.12.1).
+# If the certificate is regenerated, re-extract it and update this ConfigMap:
+#   openssl s_client -connect 192.168.1.9:443 </dev/null 2>/dev/null \
+#     | openssl x509 -outform PEM
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vw-ca-cert
+  namespace: external-secrets-store
+data:
+  vw-cert.pem: |
+    -----BEGIN CERTIFICATE-----
+    MIIFKTCCAxGgAwIBAgIUHYnu1S3itGr3gwKH3NbQw0xjtu8wDQYJKoZIhvcNAQEL
+    BQAwFjEUMBIGA1UEAwwLMTkyLjE2OC4xLjkwHhcNMjYxMjIwMDkxOTI2WhcNMjcx
+    MjIwMDkxOTI2WjAWMRQwEgYDVQQDDAsxOTIuMTY4LjEuOTCCAiIwDQYJKoZIhvcN
+    AQEBBQADggIPADCCAgoCggIBANs34E6viQHwkyouJS54av2IA736oc9dAGE0iTCL
+    jLsmpdML7rRwXd9Ha1VgxBSjy0ebsu+dhlQXAHL2xBc1gxntd+b7ygLtBBz1KpMl
+    i7/HOoDTG+At8T02fyxIqGKoFQ45j6WwMIOJPQUB1+c3fC8jcqPQ9iAYVV87Ae4h
+    pz6r+kCNpRAaG/UTB+4O7O1wFR+ReAj3fZ42O+kRPHadKmXIoLcQ/4g49wZVNOl2
+    yaCX02sAK+3jQZQyZ0r6qBDLI+sjMMHCjG6T0TT+3JjywP5jAU1gMbiH6Mt+0Npb
+    SFddcy3Fci3hOK4yy7zfz2xrcEAU/1L1ho9iT1F4RbGp9WMvQgh/uK7RsOTh2XgD
+    YbAgtlKqojIb5ylwbeiveGkWh73YfBuV5QX377l1yEhz4xfaUtStiJh/3Xrp4hCd
+    kl1jaIK7MiJk9lm80Re8L5HMZJ9ry9dZ3IJFc774FbCteu7SeoF9a9ovjPwArIKR
+    P/gpLquyIxbf3Yn0vWWY3cGREe4MgQdIUlSFwqh4wVL09CoK6jKHIm9r05sJaCJ2
+    n3NHzX3MhkeXq2LUkS4qi63ydj4k7faq4sAGbJICVD/4T6Q1jsBsbtNin9OlaPC0
+    N7IuSPZowfh6OnGjRB45it4tEQS/vANbi9kcKNRQzOe3CkN3cClxT31kjy7UVD8i
+    fiPvAgMBAAGjbzBtMB0GA1UdDgQWBBS1tJuPgIWtb6x7uJCX7xAF+XVQ6jAfBgNV
+    HSMEGDAWgBS1tJuPgIWtb6x7uJCX7xAF+XVQ6jAPBgNVHRMBAf8EBTADAQH/MBoG
+    A1UdEQQTMBGHBMCoAQmCCWxvY2FsaG9zdDANBgkqhkiG9w0BAQsFAAOCAgEAc/1s
+    6YFi8ue9Ka4ekhcQ5vAvmbuAffkiELXhk9hN8yBj55TbocaMDYM31fjUyEjsETSM
+    IhzhGDBhVRg1/t7A8lIINU7V3/dGUiOcndfly5bvwU66Bs1bMgRiLflRp1FXYdrf
+    BrE4LAfa+1Cd3wIXYYGmpNl3GZniw9MzJEtdg+bZHReQpit4gn31JuMXIR0WRgJg
+    p5jmI7QwoEE1U5Qxhp5K3HQgStJP287vreNzme0iWq4a2s791wVvRUBquOdRQYib
+    Zqv2olDEcry2LThKKAVSL9YORLAeshk3SoZjh4dfWDGbeDzhqce6Ci0TcMDZCPNJ
+    VEsSmzB+kclnC58L/O7KiP9TjdjeB7vwEKBP8jF1riOrpvdndAgDq9nRgY3rw66E
+    5cmGYIPKDFV56yToFof0EAn82dwB6eq5vUcRLk8osTgOUOOqKdg5V5E71dX+/oJJ
+    yaSP56KEZtQRcLHWMkIYWf4CZoymWHp+x4AllLMttsIa2DnBT/CiVeJ3JKXgSBSJ
+    YChVqK4ueVjv46Ua2ogHln0POYEAj2bfqJa4hHF5JNEUZE4lmfSIq3t0Fe4DA09r
+    RhANcvZO1G8M9KH/cRV+c6THiaw+fpSBM6irYFlwT3dwfXGb968o8FjWY5hBQbCN
+    yVUrTgZOUdnEtuzYWKr4wlEXAbYObNUNJVFwOuQ=
+    -----END CERTIFICATE-----
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bitwarden-cli
+  namespace: external-secrets-store
+  labels:
+    app.kubernetes.io/name: bitwarden-cli
+    app.kubernetes.io/component: external-secrets
+spec:
+  replicas: 1
+  # bw serve keeps its vault state in the container filesystem; a rolling
+  # update would run two logins side by side, so replace instead.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bitwarden-cli
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bitwarden-cli
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: bitwarden-cli
+          # Contains bw CLI 2025.12.1 and the login/serve entrypoint from the
+          # ESO docs. For bw CLI >= 2026.6.0 images, bw serve needs
+          # `--hostname all` (Host header allowlist) - see the docs.
+          image: ghcr.io/charlesthomas/bitwarden-cli:2026.3.0
+          env:
+            - name: BW_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: bitwarden-cli-credentials
+                  key: BW_HOST
+            - name: BW_USER
+              valueFrom:
+                secretKeyRef:
+                  name: bitwarden-cli-credentials
+                  key: BW_USERNAME
+            - name: BW_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bitwarden-cli-credentials
+                  key: BW_PASSWORD
+            # Trust Vaultwarden's self-signed certificate (Node-based CLI).
+            - name: NODE_EXTRA_CA_CERTS
+              value: /certs/vw-cert.pem
+          ports:
+            - name: http
+              containerPort: 8087
+              protocol: TCP
+          volumeMounts:
+            - name: vw-ca-cert
+              mountPath: /certs
+              readOnly: true
+          # Forcing a sync keeps the served vault close to the server state
+          # (bw serve otherwise syncs roughly every 2 minutes).
+          livenessProbe:
+            exec:
+              command:
+                - wget
+                - -q
+                - http://127.0.0.1:8087/sync?force=true
+                - --post-data=''
+            initialDelaySeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 10
+            periodSeconds: 120
+          readinessProbe:
+            tcpSocket:
+              port: 8087
+            initialDelaySeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 1
+            periodSeconds: 10
+          startupProbe:
+            tcpSocket:
+              port: 8087
+            initialDelaySeconds: 10
+            failureThreshold: 30
+            timeoutSeconds: 1
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+      volumes:
+        - name: vw-ca-cert
+          configMap:
+            name: vw-ca-cert
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bitwarden-cli
+  namespace: external-secrets-store
+  labels:
+    app.kubernetes.io/name: bitwarden-cli
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8087
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: bitwarden-cli
+---
+# bw serve has no authentication of its own, so only the ESO controller is
+# allowed to reach it (labels match the infra-external-secrets helm release).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bitwarden-cli-allow-eso
+  namespace: external-secrets-store
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bitwarden-cli
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: external-secrets
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: external-secrets
+              app.kubernetes.io/instance: infra-external-secrets
+      ports:
+        - protocol: TCP
+          port: 8087
