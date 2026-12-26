@@ -20,7 +20,7 @@ spec:
       securityContext:
         fsGroup: 10001
       imagePullSecrets:
-        - name: github-registry
+        - name: ghcr-registry-secret
       containers:
         - name: backend
           image: ghcr.io/traipoap/backend-portfolio:0.0.23
