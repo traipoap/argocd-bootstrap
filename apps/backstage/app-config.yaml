@@ -1,7 +1,7 @@
 app:
   # Should be the same as backend.baseUrl when using the `app-backend` plugin.
   title: My Homelab Developer Portal
-  baseUrl: http://localhost:7007
+  baseUrl: http://192.168.1.9
 
 organization:
   name: Toon Homelab
@@ -10,16 +10,14 @@ backend:
   # Note that the baseUrl should be the URL that the browser and other clients
   # should use when communicating with the backend, i.e. it needs to be
   # reachable not just from within the backend host, but from all of your
-  # callers. When its value is "http://localhost:7007", it's strictly private
+  # callers. When its value is "http://192.168.1.9", it's strictly private
   # and can't be reached by others.
-  baseUrl: http://localhost:7007
+  baseUrl: http://192.168.1.9
+  listen:
+    port: 7007
   cors:
-    origin: http://localhost:7007
-    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    origin: http://192.168.1.9
     credentials: true
-  # The listener can also be expressed as a single <host>:<port> string. In this case we bind to
-  # all interfaces, the most permissive setting. The right value depends on your specific deployment.
-  listen: '7007'
   csp:
     upgrade-insecure-requests: false
 
@@ -64,8 +62,7 @@ auth:
   # browser (e.g. when it is reached via an IP address or domain instead of
   # localhost). Requires @backstage/plugin-auth-backend >= 0.21.0.
   experimentalExtraAllowedOrigins:
-    - http://localhost:7007
-    - http://127.0.0.1:7007
+    - http://192.168.1.9
   providers:
     guest:
       dangerouslyAllowOutsideDevelopment: true
