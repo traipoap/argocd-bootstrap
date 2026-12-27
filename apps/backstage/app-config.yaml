@@ -56,6 +56,14 @@ kubernetes:
 
 auth:
   environment: development
+  # The auth backend rejects sign-in requests (403 NotAllowedError) unless the
+  # request's `origin` matches the origin of `app.baseUrl` above or one of the
+  # patterns listed here. Add every origin you may use to open the app in a
+  # browser (e.g. when it is reached via an IP address or domain instead of
+  # localhost). Requires @backstage/plugin-auth-backend >= 0.21.0.
+  experimentalExtraAllowedOrigins:
+    - http://localhost:7007
+    - http://127.0.0.1:7007
   providers:
     guest:
       dangerouslyAllowOutsideDevelopment: true
